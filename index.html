@@ -407,10 +407,24 @@ html.ajd-glass-on:not(.ajd-glass-light) :is(.header-link,.tab[aria-selected="fal
     function apk(app){return Array.isArray(app.downloads)?app.downloads.find(d=>safeUrl(d.url)&&/\.apk(?:[?#]|$)/i.test(d.url)):null}
     function el(tag,classes,text){const n=document.createElement(tag);if(classes)n.className=classes;if(text!==undefined)n.textContent=text;return n}
     function badge(parent,text,cls){parent.appendChild(el('span','badge '+(cls||''),text))}
+    const garageBuilds=[
+      ['Windows','50759674328/17420521398'],
+      ['macOS','50759674328/17420470476']
+    ];
     function card(app){
       const article=el('article','card');const top=el('div','card-top');const icon=el('div','app-icon '+(colors.has(app.color)?app.color:'blue'));icon.appendChild(svgIcon(app.icon));top.appendChild(icon);
       const labels=el('div','badges');const download=apk(app);if(current==='android'&&app.github_private)badge(labels,'GitHub access','private');if(current==='android'&&download&&(download.prerelease===true||/preview|debug|test/i.test(download.notes||'')))badge(labels,'Preview','preview');if(!labels.childNodes.length)badge(labels,app.category||'App','');top.appendChild(labels);article.appendChild(top);
       article.appendChild(el('h3','',app.name||'App'));article.appendChild(el('p','',app.description||'Explore this app.'));
+      if(app.id==='garage'&&current==='web'){
+        const builds=el('p','','Test builds · GitHub sign-in required. ');
+        garageBuilds.forEach(([name,path],index)=>{
+          const a=el('a','',name);a.href='https://github.com/Jhamal96/My-Garage/actions/runs/'+path.replace('/','/artifacts/');
+          a.style.textDecoration='underline';a.style.color='inherit';
+          if(index)builds.append(' · ');
+          builds.appendChild(a);
+        });
+        article.appendChild(builds);
+      }
       const bottom=el('div','card-bottom');bottom.appendChild(el('span','card-kind',current==='android'?'Android app':'Installable web app'));
       const a=el('a','action',current==='android'?(app.github_private?'Open on GitHub':'Download APK'):'Open web app');a.href=current==='android'?safeUrl(download.url):safeUrl(app.web_url);a.target='_self';a.rel='noopener noreferrer';a.setAttribute('aria-label',a.textContent+' — '+app.name);const arrow=el('span','',current==='android'&&!app.github_private?'↓':'↗');arrow.setAttribute('aria-hidden','true');a.appendChild(arrow);bottom.appendChild(a);article.appendChild(bottom);return article;
     }
