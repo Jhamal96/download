@@ -394,7 +394,7 @@ html.ajd-glass-on:not(.ajd-glass-light) :is(.header-link,.tab[aria-selected="fal
       {id:'repairs-admin',name:"AJD's Wireless Repairs Admin",description:'Manage repairs, inventory, and your wireless repair business.',category:'Business',web_url:'https://repair.ajdapp.org/',github_private:false,icon:'tool',color:'slate',downloads:[{url:'https://github.com/Jhamal96/Repair-Tracker/releases/download/android-latest/AJD-Wireless-Repairs-Admin.apk',notes:'Android admin app.',prerelease:true}]},
       {id:'ajd-hub',name:'AJD App Hub',description:'Your everyday apps and useful links, together in one home.',category:'Utilities',web_url:'https://www.ajdapp.org/',github_private:true,icon:'grid',color:'teal',downloads:[]},
       {id:'getaway-crew',name:'The Getaway Crew',description:'Plan trips together: cruises, itineraries, budgets, voting, optional dates and links.',category:'Travel',web_url:'https://getaway.ajdapp.org/',github_private:false,icon:'compass',color:'teal',downloads:[{url:'https://github.com/Jhamal96/gataway/releases/download/android-latest/Getaway-Crew-Android.apk',notes:'Installable Android debug/test build. Website wrapper for The Getaway Crew.',prerelease:true}]},
-      {id:'ajd-photos',name:'AJD’s Photos',description:'Open your private gallery, choose photos for editing and download your finished images.',category:'Photography',web_url:'https://photos.ajdapp.org/',github_private:false,icon:'camera',color:'purple',downloads:[]},
+      {id:'ajd-photos',name:'AJD’s Photos',description:'Open your private gallery, choose photos for editing and download your finished images.',category:'Photography',web_url:'https://photos.ajdapp.org/',github_private:false,icon:'camera',color:'purple',downloads:[{url:'https://github.com/Jhamal96/download/releases/download/desktop-latest/AJD-Photos-Android.apk',notes:'Android debug build. Opens the gallery in a browser tab.',prerelease:true}]},
       {id:'ajd-downloads',name:'AJD App Downloads',description:'Find and download your AJD apps in one place.',category:'Utilities',web_url:null,github_private:false,icon:'grid',color:'blue',downloads:[{url:'https://github.com/Jhamal96/download/releases/download/android-latest/AJD-App-Downloads-Android.apk',notes:'Android debug test build',prerelease:true}]}
     ];
     const $=id=>document.getElementById(id);
@@ -433,6 +433,7 @@ html.ajd-glass-on:not(.ajd-glass-light) :is(.header-link,.tab[aria-selected="fal
 <script>
 (function(){
 const items=[
+ ['AJD’s Photos','View private galleries and download finished photos. Unsigned test installer.','download','AJD-Photos',false],
  ['Study Timer','Focus and study with gentle breaks.','Study-Tracker','Study-Timer',false],
  ['Household Finance','Keep track of household finances.','Finances','Household-Finance',false],
  ['Break Tracker','Track breaks during your day.','Break-Tracker','Break-Tracker',false],
