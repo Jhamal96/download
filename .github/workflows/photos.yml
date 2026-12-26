@@ -1,0 +1,132 @@
+name: AJD Photos test downloads
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/photos.yml']
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: |
+          mkdir -p src/main/{java,res/drawable}
+          curl -fsSL https://photos.ajdapp.org/icon-512.png -o src/main/res/drawable/icon.png
+          echo 'pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name="Photos"' > settings.gradle
+          cat > build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.7.3' }
+          android {
+            namespace 'org.ajdapp.photos'
+            compileSdk 35
+            defaultConfig {
+              minSdk 24
+              targetSdk 35
+              versionCode ${{ github.run_number }}
+              versionName '1.0'
+            }
+          }
+          dependencies { implementation 'androidx.browser:browser:1.8.0' }
+          EOF
+          echo android.useAndroidX=true > gradle.properties
+          cat > src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <application android:label="AJD’s Photos" android:icon="@drawable/icon">
+              <activity android:name=".Photos" android:exported="true" android:noHistory="true">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN"/>
+                  <category android:name="android.intent.category.LAUNCHER"/>
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          EOF
+          cat > src/main/java/Photos.java <<'EOF'
+          package org.ajdapp.photos;
+          public class Photos extends android.app.Activity {
+            public void onCreate(android.os.Bundle state) {
+              super.onCreate(state);
+              new androidx.browser.customtabs.CustomTabsIntent.Builder().build()
+                .launchUrl(this, android.net.Uri.parse("https://photos.ajdapp.org/"));
+              finish();
+            }
+          }
+          EOF
+          gradle assembleDebug
+          cp build/outputs/apk/debug/*.apk AJD-Photos-Android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: photos-android
+          path: AJD-Photos-Android.apk
+  desktop:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          curl -fsSL https://photos.ajdapp.org/icon-512.png -o icon.png
+          cat > package.json <<'EOF'
+          {"name":"ajd-photos","version":"1.0.0","main":"main.js","author":"AJD","description":"AJD’s Photos client galleries","build":{"appId":"org.ajdapp.photos","productName":"AJD’s Photos","files":["main.js","icon.png"],"icon":"icon.png","win":{"target":"nsis","artifactName":"AJD-Photos-Windows-Setup.exe"},"mac":{"target":[{"target":"dmg","arch":["universal"]}],"artifactName":"AJD-Photos-macOS.dmg"}}}
+          EOF
+          cat > main.js <<'EOF'
+          const {app,BrowserWindow,session}=require('electron')
+          const origin='https://photos.ajdapp.org'
+          function openGallery(){
+            const win=new BrowserWindow({webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}})
+            win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
+            for(const event of ['will-navigate','will-redirect']) win.webContents.on(event,(e,url)=>{
+              if(new URL(url).origin!==origin)e.preventDefault()
+            })
+            win.loadURL(origin)
+          }
+          app.whenReady().then(()=>{
+            session.defaultSession.setPermissionRequestHandler((_,p,cb)=>cb(false))
+            openGallery()
+            app.on('activate',()=>{if(!BrowserWindow.getAllWindows().length)openGallery()})
+          })
+          app.on('window-all-closed',()=>{if(process.platform!=='darwin')app.quit()})
+          EOF
+          npm install -D --save-exact electron@latest electron-builder@26
+          npx electron-builder --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: photos-${{ matrix.os }}
+          path: |
+            dist/*.exe
+            dist/*.dmg
+          if-no-files-found: error
+  release:
+    needs: [desktop, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: dist
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd dist
+          sha256sum AJD-Photos-{Android.apk,Windows-Setup.exe,macOS.dmg} > AJD-Photos-SHA256.txt
+          gh release view desktop-latest || gh release create desktop-latest --target "$GITHUB_SHA" --prerelease --title "AJD desktop test builds" --notes "Unsigned desktop installers and Android debug build for testing."
+          gh release upload desktop-latest AJD-Photos-* --clobber
