@@ -7,3 +7,7 @@ A central home for Android APKs and installable web apps at https://download.ajd
 The app list is read from the `apps` table of the dedicated `download` Supabase project using its public, read-only key. Row-level security only exposes published records; visitors cannot edit the catalog. The small backup list in `index.html` is used if the cloud is unreachable and should be updated if the catalog changes. No Supabase secret or service-role key belongs in this repository.
 
 To update listings, edit the Supabase `apps` table. APK links from private GitHub repositories remain restricted and are labeled accordingly. Web-app installation must be started from the target app's own origin; this page opens the corresponding app and provides device-specific directions.
+
+## TVoS updates
+
+`public/tvos/` holds the newest TVoS apps. The installed apps read `tv.json` and `phone.json` there to find a newer version. The short address https://download.ajdapp.org/tv downloads the TV app, for the Downloader app on Android TV, and https://download.ajdapp.org/tvos-phone downloads the phone app.
