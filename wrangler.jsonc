@@ -3,6 +3,7 @@
   "main": "worker.js",
   "compatibility_date": "2026-10-26",
   "workers_dev": false,
+  "previews": {},
   "assets": { "directory": "./public", "binding": "ASSETS" },
   "routes": [{ "pattern": "download.ajdapp.org", "custom_domain": true }],
   "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }]
