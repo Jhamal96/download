@@ -11,3 +11,7 @@ To update listings, edit the Supabase `apps` table. APK links from private GitHu
 ## TVoS updates
 
 `public/tvos/` holds the newest TVoS apps. The installed apps read `tv.json` and `phone.json` there to find a newer version. The short address https://download.ajdapp.org/tv downloads the TV app, for the Downloader app on Android TV, and https://download.ajdapp.org/tvos-phone downloads the phone app.
+
+## Couchlist
+
+`public/couchlist/Couchlist-Android.apk` is the Couchlist Android app. Its repository is private, so the file is served from here. To update it, replace the file. Cloudflare refuses files over 25 MiB, so build it with `-Pexpo.useLegacyPackaging=true`, which compresses the native libraries.
