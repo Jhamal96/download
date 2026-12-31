@@ -15,3 +15,18 @@ To update listings, edit the Supabase `apps` table. APK links from private GitHu
 ## Couchlist
 
 `public/couchlist/Couchlist-Android.apk` is the Couchlist Android app. Its repository is private, so the file is served from here. To update it, replace the file. Cloudflare refuses files over 25 MiB, so build it with `-Pexpo.useLegacyPackaging=true`, which compresses the native libraries.
+
+## AJD Downloads app
+
+`app/` is the Expo app for Android and iOS. It shows the same catalog, tokens and copy as the website. On iOS the tabs are the system tab bar, which iOS 26 draws in Liquid Glass. Android has no system Liquid Glass, so `app/modules/liquid-glass` draws it natively: blur, a bent rim and light under the finger on Android 13 and newer, blur on Android 12, and a near-solid tint before that.
+
+To change it, edit `app/`, run `npm run preview -- <folder>` there, and publish the folder as an artifact. Merging to `main` is the approval. `.github/workflows/app.yml` then publishes two things on the `app-latest` release:
+
+- `AJD-Downloads-Android.apk`, also at https://download.ajdapp.org/app.
+- An over-the-air update. Installed apps ask `/app-updates/manifest` when they open, download it quietly and offer a restart.
+
+Raise `version` in `app/app.config.ts` when native code or a native package changes. An update only reaches apps with the same version, so those people need the new APK.
+
+Pull requests run `app/scripts/device-test.sh` on an emulator. It opens every screen, applies a real update and keeps the screenshots.
+
+The APK is signed with the standard Expo test key, so a new APK installs over the old one. That key is public. Use a private key before sharing the app widely. Switching keys means uninstalling once.
