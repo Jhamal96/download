@@ -51,6 +51,7 @@ adb shell cmd uimode night yes; shot dashboard-dark 4
 tap 'Home'; shot home-dark
 adb shell cmd uimode night no
 adb shell wm size 2200x1440; adb shell wm density 320; sleep 4; see 'Every AJD app'; shot dex-home
+screen | grep -qE 'ScrollView[^>]*bounds="\[0,0\]\[2200,' || { echo "The layout does not fill the wide window."; bad=$((bad + 1)); }
 tap 'Dashboard'; shot dex-dashboard
 adb shell wm size reset; adb shell wm density reset; sleep 3
 

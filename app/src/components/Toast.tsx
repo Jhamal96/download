@@ -27,7 +27,7 @@ export function ToastHost() {
   return (
     <View style={[s.host, { pointerEvents: 'box-none', bottom: bottom + (wide ? 28 : 96) }]}>
       {note && (
-        <Animated.View key={note.id} entering={reduced ? undefined : enter} exiting={reduced ? undefined : leave} accessibilityLiveRegion="polite" style={[s.note, { backgroundColor: c.ink }]}>
+        <Animated.View key={note.id} entering={reduced ? undefined : enter} exiting={reduced ? undefined : leave} accessibilityLiveRegion="polite" style={[s.note, !note.act && { paddingRight: 22 }, { backgroundColor: c.ink }]}>
           <T kind="small" color={c.bg} style={{ flexShrink: 1 }}>{note.text}</T>
           {note.act && <Button small kind="quiet" title={note.act[0]} onPress={() => { setNote(null); note.act?.[1](); }} />}
         </Animated.View>

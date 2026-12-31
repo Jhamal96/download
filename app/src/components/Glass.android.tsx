@@ -15,21 +15,21 @@ export function GlassPane({ scene, radius, clear, backdrop, style, children }: P
   return (
     <NativePane
       scene={scene} radius={radius} style={style} backdrop={int(backdrop ?? c.bg)} edge={int(clear ? 'rgba(255,255,255,0.8)' : c.glassEdge)}
-      tint={int(clear ? 'rgba(255,255,255,0.05)' : c.glass)} blur={clear ? 0 : 7} rim={clear ? 26 : 18} bend={14}
+      tint={int(clear ? 'rgba(255,255,255,0.05)' : c.glass)} blur={clear ? 0 : 7} rim={clear ? 14 : 18} bend={clear ? 10 : 14}
     >
       {children}
     </NativePane>
   );
 }
 
-/** Softens what scrolls under the status bar, so the clock stays readable. */
-export function StatusVeil({ scene, height }: { scene: string; height: number }) {
+/** Softens what scrolls under the clock at the top, or under the back, home and recents buttons at the bottom. */
+export function EdgeVeil({ scene, height, side }: { scene: string; height: number; side: 'top' | 'bottom' }) {
   const { c } = useTheme();
   if (!height) return null;
   return (
     <NativePane
-      scene={scene} radius={0} blur={9} rim={1} bend={0} backdrop={int(c.bg)} edge={0} tint={0}
-      style={{ position: 'absolute', top: 0, left: 0, right: 0, height, pointerEvents: 'none' }}
+      scene={scene} radius={0} blur={9} rim={1} bend={0} backdrop={int(c.bg)} edge={0} tint={side === 'top' ? 0 : int(c.glass)}
+      style={{ position: 'absolute', [side]: 0, left: 0, right: 0, height, pointerEvents: 'none' }}
     />
   );
 }

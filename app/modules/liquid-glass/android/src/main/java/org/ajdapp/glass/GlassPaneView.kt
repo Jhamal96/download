@@ -160,6 +160,8 @@ class GlassPaneView(context: Context, appContext: AppContext) : ExpoView(context
     glass.setFloatUniform("glow", glow)
     // Clear glass keeps the colours behind it. Tinted glass lifts them, or the tint would grey them out.
     glass.setFloatUniform("lift", if (Color.alpha(tint) > 40) 1.35f else 1f)
+    // A lens is thick. The bar is a thin sheet, and strong shading would make it look like plastic.
+    glass.setFloatUniform("depth", if (blur <= 0f) 1f else 0.2f)
     glass.setColorUniform("tint", tint)
     glass.setColorUniform("edge", edge)
     val bent = RenderEffect.createRuntimeShaderEffect(glass, "content")
@@ -216,6 +218,7 @@ class GlassPaneView(context: Context, appContext: AppContext) : ExpoView(context
       uniform float2 touch;
       uniform float glow;
       uniform float lift;
+      uniform float depth;
       layout(color) uniform half4 tint;
       layout(color) uniform half4 edge;
 
@@ -235,9 +238,9 @@ class GlassPaneView(context: Context, appContext: AppContext) : ExpoView(context
         float t = clamp(1.0 + d / rim, 0.0, 1.0);
         float2 pull = n * t * t * bend;
         half3 c = half3(
-          content.eval(p - pull * 1.07).r,
+          content.eval(p - pull * 1.04).r,
           content.eval(p - pull).g,
-          content.eval(p - pull * 0.93).b);
+          content.eval(p - pull * 0.96).b);
         half gray = dot(c, half3(0.213, 0.715, 0.072));
         c = clamp(mix(half3(gray), c, half(lift)), 0.0, 1.0);
         c = mix(c, tint.rgb, tint.a);
@@ -248,7 +251,7 @@ class GlassPaneView(context: Context, appContext: AppContext) : ExpoView(context
 
         // Thickness: light gathers inside the upper rim and falls off inside the lower one.
         float upper = dot(n, normalize(float2(-0.45, -1.0)));
-        float inside = exp(min(d, 0.0) / (7.0 * unit)) * edge.a;
+        float inside = exp(min(d, 0.0) / (7.0 * unit)) * edge.a * depth;
         c += half3(0.2 * inside * max(upper, 0.0));
         c *= half(1.0 - 0.22 * inside * max(-upper, 0.0));
 

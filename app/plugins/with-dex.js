@@ -1,4 +1,5 @@
-// Samsung DeX: a sensible first window size, mouse-only use, and no restart when the phone is docked.
+// Samsung DeX: a sensible first window size, mouse-only use, and a redraw when the phone is docked.
+// React Native keeps the old scale if it handles a density change itself, so Android recreates the screen instead.
 const { withAndroidManifest, AndroidConfig } = require('expo/config-plugins');
 
 module.exports = (config) =>
@@ -10,10 +11,10 @@ module.exports = (config) =>
     ];
     const app = AndroidConfig.Manifest.getMainApplicationOrThrow(c.modResults);
     app.$['android:resizeableActivity'] = 'true';
-    AndroidConfig.Manifest.addMetaDataItemToMainApplication(app, 'com.samsung.android.keepalive.density', 'true');
     const activity = AndroidConfig.Manifest.getMainActivityOrThrow(c.modResults);
     const changes = new Set((activity.$['android:configChanges'] ?? '').split('|').filter(Boolean));
-    for (const k of ['density', 'smallestScreenSize', 'screenSize', 'screenLayout', 'orientation', 'keyboard', 'keyboardHidden', 'navigation', 'touchscreen', 'uiMode']) changes.add(k);
+    changes.delete('density');
+    for (const k of ['smallestScreenSize', 'screenSize', 'screenLayout', 'orientation', 'keyboard', 'keyboardHidden', 'navigation', 'touchscreen', 'uiMode']) changes.add(k);
     activity.$['android:configChanges'] = [...changes].join('|');
     activity.layout = [
       {
