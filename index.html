@@ -828,6 +828,8 @@ fetch(PROJECT+'/rest/v1/apps?select=id,name,description,category,web_url,github_
   for(const e of saved)if(['ajd-photos','ajd-photos-studio','couchlist'].includes(e.id)&&!rows.some(a=>a.id===e.id||bare(a.web_url)===bare(e.web_url)))rows.push(e);
   const at=apps[chosen]&&apps[chosen].id;shape(rows);chosen=Math.max(0,apps.findIndex(a=>a.id===at));build();
 }).catch(()=>{});
+/* Files served from this site can change size with any deploy, so ask for the real one. */
+if(location.protocol.startsWith('http'))for(const url in hosted)fetch(new URL(url).pathname,{method:'HEAD'}).then(r=>{const n=+r.headers.get('content-length');if(r.ok&&n>1e5){hosted[url]=[n];drawAll()}}).catch(()=>{});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
 })();
 </script>
