@@ -32,3 +32,6 @@ export function GlassPane({ radius, clear, style, children }: PaneProps) {
     </GlassView>
   );
 }
+
+/** Android only. Browsers have no status bar over the page. */
+export const StatusVeil = (_: { scene: string; height: number }) => null;

@@ -10,7 +10,7 @@ trap 'kill $server 2>/dev/null' EXIT
 shot() { sleep "${2:-2}"; adb exec-out screencap -p > "$shots/$1.png"; }
 screen() { adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml 2>/dev/null; }
 serve() { [ -n "$server" ] && kill "$server"; node scripts/test-server.mjs "$1" & server=$!; sleep 1; }
-open() { adb shell am force-stop $id; adb shell monkey -p $id -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; see "$1"; }
+open() { adb shell am force-stop $id; adb shell am start -W -n $id/.MainActivity >/dev/null; see "$1"; }
 # Keeps going after a failure, so one run reports everything that is wrong.
 see() {
   local ui
@@ -19,6 +19,7 @@ see() {
   echo "on screen: $(grep -oE '(text|content-desc)="[^"]+"' <<<"$ui" | tr '\n' ' ' | head -c 1500)"
   adb logcat -d -b crash | tail -40
   adb logcat -d -s ReactNativeJS:W | tail -20
+  adb logcat -d | grep -i 'expo.*updates' | tail -15 | cut -c1-600
   return 1
 }
 tap() {
@@ -45,7 +46,7 @@ open 'Every AJD app'; tap 'Apps'; see 'Search by name'; shot apps
 adb shell input swipe 540 1500 540 1000 400; shot apps-scrolled
 open 'Every AJD app'; tap 'Apps'; tap 'Couchlist, details'; see 'Runs in your browser'; shot sheet
 adb shell input keyevent BACK; sleep 1
-tap 'Dashboard'; see 'Downloads by app'; shot dashboard
+tap 'Dashboard'; see 'Downloads by app'; tap 'Check for new builds'; see 'Builds are up to date.'; shot dashboard
 adb shell cmd uimode night yes; shot dashboard-dark 4
 tap 'Home'; shot home-dark
 adb shell cmd uimode night no

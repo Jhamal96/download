@@ -18,6 +18,7 @@ export default function Home() {
   const { c } = useTheme(), wide = useWide(), page = usePageStyle(), focused = useIsFocused();
   const { gutter, top, bottom } = usePageInsets(), { width } = useWindowDimensions();
   const store = useCatalog(), version = useVersion();
+  const [hero, setHero] = useState(0), [past, setPast] = useState(false);
   const [id, setId] = useState('nibblespot');
   const [setup, setSetup] = useState<Setup>(device === 'web' ? 'android' : device);
   const chosen = Math.max(0, store.apps.findIndex((a) => a.id === id)), app = store.apps[chosen];
@@ -27,9 +28,10 @@ export default function Home() {
   const seen = new Set<string>(), builds = newest(store).filter((f) => !seen.has(f.app.id) && seen.add(f.app.id)).slice(0, 4);
 
   return (
-    <ScrollView style={page} contentContainerStyle={{ paddingBottom: bottom }} contentInsetAdjustmentBehavior="never">
-      {focused && <StatusBar style="light" />}
-      <View style={{ backgroundColor: c.field, paddingTop: top, paddingBottom: space.xxl, paddingHorizontal: gutter, gap: space.xl }}>
+    <ScrollView style={page} contentContainerStyle={{ paddingBottom: bottom }} contentInsetAdjustmentBehavior="never"
+      scrollEventThrottle={32} onScroll={(e) => { const now = e.nativeEvent.contentOffset.y > hero - 40; if (now !== past) setPast(now); }}>
+      {focused && !past && <StatusBar style="light" />}
+      <View onLayout={(e) => setHero(e.nativeEvent.layout.height)} style={{ backgroundColor: c.field, paddingTop: top, paddingBottom: space.xxl, paddingHorizontal: gutter, gap: space.xl }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
           <Image source={require('../../../assets/icon-192.png')} style={{ width: 36, height: 36, borderRadius: 9 }} accessibilityIgnoresInvertColors />
           <T weight="strong" color={c.onField} style={{ flex: 1 }}>AJD App Downloads</T>

@@ -19,6 +19,12 @@ class GlassSceneView(context: Context, appContext: AppContext) : ExpoView(contex
 
   internal val node: RenderNode? = if (Build.VERSION.SDK_INT >= 31) RenderNode("GlassScene") else null
 
+  /** ExpoView is a LinearLayout, which would stack the children again. React Native has already placed them. */
+  override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) = Unit
+
+  override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) =
+    setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec))
+
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
     scenes[scene] = WeakReference(this)

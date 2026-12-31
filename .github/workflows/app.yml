@@ -60,6 +60,7 @@ jobs:
           api-level: 34
           arch: x86_64
           profile: pixel_6
+          disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: app/scripts/device-test.sh "$GITHUB_WORKSPACE/app/dist/test.apk" "$GITHUB_WORKSPACE/app/dist/update" "$GITHUB_WORKSPACE/app/dist/shots"
       - uses: actions/upload-artifact@v4

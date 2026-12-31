@@ -58,6 +58,12 @@ class GlassPaneView(context: Context, appContext: AppContext) : ExpoView(context
     setWillNotDraw(false)
   }
 
+  /** ExpoView is a LinearLayout, which would stack the children again. React Native has already placed them. */
+  override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) = Unit
+
+  override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) =
+    setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec))
+
   fun refresh() {
     stale = true
     invalidate()
@@ -152,6 +158,8 @@ class GlassPaneView(context: Context, appContext: AppContext) : ExpoView(context
     glass.setFloatUniform("unit", density)
     glass.setFloatUniform("touch", touchX, touchY)
     glass.setFloatUniform("glow", glow)
+    // Clear glass keeps the colours behind it. Tinted glass lifts them, or the tint would grey them out.
+    glass.setFloatUniform("lift", if (Color.alpha(tint) > 40) 1.35f else 1f)
     glass.setColorUniform("tint", tint)
     glass.setColorUniform("edge", edge)
     val bent = RenderEffect.createRuntimeShaderEffect(glass, "content")
@@ -207,6 +215,7 @@ class GlassPaneView(context: Context, appContext: AppContext) : ExpoView(context
       uniform float unit;
       uniform float2 touch;
       uniform float glow;
+      uniform float lift;
       layout(color) uniform half4 tint;
       layout(color) uniform half4 edge;
 
@@ -230,7 +239,7 @@ class GlassPaneView(context: Context, appContext: AppContext) : ExpoView(context
           content.eval(p - pull).g,
           content.eval(p - pull * 0.93).b);
         half gray = dot(c, half3(0.213, 0.715, 0.072));
-        c = clamp(mix(half3(gray), c, 1.35), 0.0, 1.0);
+        c = clamp(mix(half3(gray), c, half(lift)), 0.0, 1.0);
         c = mix(c, tint.rgb, tint.a);
 
         float line = smoothstep(-1.7 * unit, -0.3 * unit, d);

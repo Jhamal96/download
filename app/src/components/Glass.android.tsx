@@ -21,3 +21,15 @@ export function GlassPane({ scene, radius, clear, backdrop, style, children }: P
     </NativePane>
   );
 }
+
+/** Softens what scrolls under the status bar, so the clock stays readable. */
+export function StatusVeil({ scene, height }: { scene: string; height: number }) {
+  const { c } = useTheme();
+  if (!height) return null;
+  return (
+    <NativePane
+      scene={scene} radius={0} blur={9} rim={1} bend={0} backdrop={int(c.bg)} edge={0} tint={0}
+      style={{ position: 'absolute', top: 0, left: 0, right: 0, height, pointerEvents: 'none' }}
+    />
+  );
+}
