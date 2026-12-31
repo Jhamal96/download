@@ -18,7 +18,8 @@ for (const f of files) {
   let text = fs.readFileSync(path.join(from, f), 'utf8');
   for (const [a, b] of names) text = text.replaceAll(a, b);
   // The router expects to own the address, so pin file paths to the folder first and then start at "/".
-  if (f === 'index.html') text = text.replace('<head>', `<head><script>(function(){var b=document.createElement('base');b.href=new URL('.',location.href).href;document.head.prepend(b);try{history.replaceState(null,'','/')}catch(e){}})()</script>`);
+  if (f === 'index.html') text = text.replace('<head>', `<head><script>(function(){var b=document.createElement('base');b.href=new URL('.',location.href).href;document.head.prepend(b);try{history.replaceState(null,'','/')}catch(e){}})()</script>`)
+    .replace(/<title>.*<\/title>/, '<title>AJD Downloads app</title>\n<meta name="claude:search" content="Preview of a phone and desktop app for downloading a family of apps. Home has a draggable liquid glass lens over a wall of app icons, Apps has search and platform filters, and Dashboard lists builds, sizes and download counts. A floating glass tab bar switches between them.">');
   fs.writeFileSync(to, text);
 }
 console.log(`Preview ready in ${out}`);
