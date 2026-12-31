@@ -45,7 +45,7 @@ adb shell input swipe 540 1500 540 900 400; shot home-scrolled
 open 'Every AJD app'; tap 'Apps'; see 'Search by name'; shot apps
 adb shell input swipe 540 1500 540 1000 400; shot apps-scrolled
 open 'Every AJD app'; tap 'Apps'; tap 'Couchlist, details'; see 'Runs in your browser'; shot sheet
-adb shell input keyevent BACK; sleep 1
+adb shell input keyevent BACK; sleep 1; see 'Search by name'
 tap 'Dashboard'; see 'Downloads by app'; tap 'Check for new builds'; see 'Builds are up to date.'; shot dashboard
 adb shell cmd uimode night yes; shot dashboard-dark 4
 tap 'Home'; shot home-dark

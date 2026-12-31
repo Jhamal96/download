@@ -26,7 +26,8 @@ const config: ExpoConfig = {
   },
   android: {
     package: 'org.ajdapp.downloads.app',
-    predictiveBackGestureEnabled: true,
+    // React Native only listens for the predictive back gesture on Android 16. On 13 to 15, turning it on makes Back close the app.
+    predictiveBackGestureEnabled: false,
     versionCode: Number(process.env.VERSION_CODE ?? 1),
     adaptiveIcon: { backgroundColor: '#324fb3', foregroundImage: './assets/adaptive.png', monochromeImage: './assets/adaptive.png' },
   },

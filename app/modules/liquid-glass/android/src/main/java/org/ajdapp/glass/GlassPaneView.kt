@@ -246,6 +246,12 @@ class GlassPaneView(context: Context, appContext: AppContext) : ExpoView(context
         float facing = abs(dot(n, normalize(float2(-0.45, -1.0))));
         c = mix(c, edge.rgb, half(edge.a * line * (0.25 + 0.75 * facing)));
 
+        // Thickness: light gathers inside the upper rim and falls off inside the lower one.
+        float upper = dot(n, normalize(float2(-0.45, -1.0)));
+        float inside = exp(min(d, 0.0) / (7.0 * unit)) * edge.a;
+        c += half3(0.2 * inside * max(upper, 0.0));
+        c *= half(1.0 - 0.22 * inside * max(-upper, 0.0));
+
         float2 away = (p - touch) / (56.0 * unit);
         c += half3(0.26 * glow * exp(-dot(away, away)));
 

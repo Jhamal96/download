@@ -22,7 +22,7 @@ export function GlassPane({ radius, clear, style, children }: PaneProps) {
     const draw = () => {
       const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
       if (!w || !h) return;
-      const r = Math.min(radius, w / 2, h / 2), rim = Math.min(clear ? 30 : 18, r), bend = clear ? 30 : 14;
+      const r = Math.min(radius, w / 2, h / 2), rim = Math.min(clear ? 26 : 18, r), bend = 14;
       const canvas = document.createElement('canvas');
       canvas.width = w; canvas.height = h;
       const g = canvas.getContext('2d')!, map = g.createImageData(w, h);
@@ -54,7 +54,7 @@ export function GlassPane({ radius, clear, style, children }: PaneProps) {
     display: 'flex', flexDirection: 'column', position: 'relative', boxSizing: 'border-box', borderRadius: radius,
     background: `radial-gradient(110px circle at var(--x,50%) var(--y,50%), rgba(255,255,255,var(--glow,0)), transparent 70%), ${clear ? 'rgba(255,255,255,.05)' : c.glass}`,
     backdropFilter: clear ? 'none' : 'blur(14px) saturate(1.5)',
-    boxShadow: `inset 0 1px 0 ${c.glassEdge}, inset 0 0 0 1px ${clear ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.12)'}, 0 10px 28px rgba(10,18,50,${clear ? 0.34 : 0.16})`,
+    boxShadow: `inset 0 1px 0 ${c.glassEdge}, inset 0 0 0 1px ${clear ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.12)'}, ${clear ? 'inset 0 10px 18px -8px rgba(255,255,255,.38), inset 0 -12px 20px -10px rgba(8,14,44,.4), ' : ''}0 10px 28px rgba(10,18,50,${clear ? 0.34 : 0.16})`,
   };
   return (
     <div ref={ref} onPointerMove={light} onPointerDown={light} onPointerLeave={(e) => e.currentTarget.style.setProperty('--glow', '0')} style={{ ...look, ...(StyleSheet.flatten(style) as CSSProperties) }}>
