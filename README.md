@@ -8,6 +8,14 @@ The app list is read from the `apps` table of the dedicated `download` Supabase 
 
 To update listings, edit the Supabase `apps` table. APK links from private GitHub repositories remain restricted and are labeled accordingly. Web-app installation must be started from the target app's own origin; this page opens the corresponding app and provides device-specific directions.
 
+## Design and updates
+
+The page has three tabs: Home (`#home`), Apps (`#apps`) and Dashboard (`#dashboard`). Each app opens at `#app-<id>`. All colors, type sizes and spacing are tokens at the top of `index.html`. Liquid Glass is always on and is used only for controls that float over content. Chromium browsers, including the Android app, also bend the backdrop; others show frosted glass. It turns solid when the device asks for reduced transparency or more contrast.
+
+The dashboard reads sizes, dates and download counts from GitHub's public releases API in the visitor's browser and keeps them for 30 minutes. `copy` in `index.html` holds the numbers shown when GitHub can't be reached. "On this device" is stored only in that browser.
+
+To review a change, run `node scripts/preview.mjs <folder>` and publish the folder as an artifact. After it is approved, merge to `main`. Cloudflare deploys the page, and the website, installed web app and Android app all load it on the next open. Copies that are already open compare `/version` and offer a reload. The Android APK only needs a new build when something under `android/` changes.
+
 ## TVoS updates
 
 `public/tvos/` holds the newest TVoS apps. The installed apps read `tv.json` and `phone.json` there to find a newer version. The short address https://download.ajdapp.org/tv downloads the TV app, for the Downloader app on Android TV, and https://download.ajdapp.org/tvos-phone downloads the phone app.
