@@ -2,8 +2,10 @@ import { useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 import { Get } from '@/components/Get';
 import { CloseButton, Sheet } from '@/components/Sheet';
-import { AppTile, Rule, T } from '@/components/ui';
+import { toast } from '@/components/Toast';
+import { AppTile, Press, Rule, T } from '@/components/ui';
 import { best, day, fact, has, label, size, useCatalog, type App, type Where } from '@/lib/catalog';
+import { openLink } from '@/lib/open';
 import { space, useTheme } from '@/lib/theme';
 
 const ways: Where[] = ['android', 'windows', 'mac', 'web'];
@@ -17,6 +19,7 @@ export default function AppSheet() {
     </Sheet>
   );
   const first = best(app), rows = ways.filter((w) => has(app, w)).sort((a, b) => Number(b === first) - Number(a === first));
+  const steps = app.files.android?.steps;
   const info = (a: App, w: Where) => {
     if (w === 'web') return 'Runs in your browser. You can install it from there.';
     const file = a.files[w]!, f = fact(store, file);
@@ -48,6 +51,11 @@ export default function AppSheet() {
           <Rule />
         </View>
       ))}
+      {steps && (
+        <Press accessibilityRole="link" onPress={() => openLink(steps).catch(() => toast('Couldn’t open the link. Check that this device has a web browser.'))} style={{ alignSelf: 'flex-start', minHeight: 48, justifyContent: 'center' }}>
+          <T weight="strong" color={c.blue}>{`Install steps for ${app.name}`}</T>
+        </Press>
+      )}
     </Sheet>
   );
 }

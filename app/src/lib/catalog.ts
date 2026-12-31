@@ -8,11 +8,11 @@ const PUBLIC_KEY = 'sb_publishable_Xk_EpFWRq3oiK1nwJlIn8A_TOAaM_lI';
 
 type Row = {
   id: string; name: string; description: string; category: string; web_url: string | null; icon: string; color: string;
-  github_private?: boolean; downloads: { url: string; notes?: string; prerelease?: boolean }[];
+  github_private?: boolean; downloads: { url: string; notes?: string; steps?: string; prerelease?: boolean }[];
 };
 export type Target = 'android' | 'windows' | 'mac';
 export type Where = Target | 'web';
-export type AppFile = { url: string; notes: string; locked: boolean };
+export type AppFile = { url: string; notes: string; steps?: string | null; locked: boolean };
 export type App = { id: string; name: string; description: string; category: string; icon: string; color: string; web: string | null; files: Partial<Record<Target, AppFile>> };
 export type Fact = { bytes?: number; date?: string; count?: number };
 export type FileRow = Fact & { app: App; target: Target; file: AppFile };
@@ -21,7 +21,7 @@ export type FileRow = Fact & { app: App; target: Target; file: AppFile };
 const saved: Row[] = [
   {id:'couchlist',name:'Couchlist',description:'Keep track of the movies and series you watch, and see each series in order.',category:'Entertainment',web_url:'https://couchlist.ajdapp.org/',icon:'film',color:'rose',downloads:[{url:'https://download.ajdapp.org/couchlist/Couchlist-Android.apk',notes:'Android test build for 64-bit phones.',prerelease:true}]},
   {id:'household-finance',name:'Household Finance',description:'Keep your household budget, spending, and shared finances in one place.',category:'Finance',web_url:'https://finance.ajdapp.org/',icon:'wallet',color:'green',downloads:[{url:GH+'Finances/releases/download/android-preview/Household-Finance-Android.apk',notes:'Android debug-preview app for testing.'}]},
-  {id:'getaway-crew',name:'The Getaway Crew',description:'Plan trips together: cruises, itineraries, budgets, voting, optional dates and links.',category:'Travel',web_url:'https://getaway.ajdapp.org/',icon:'compass',color:'teal',downloads:[{url:GH+'gataway/releases/download/android-latest/Getaway-Crew-Android.apk',notes:'Installable Android debug/test build. Website wrapper for The Getaway Crew.',prerelease:true}]},
+  {id:'getaway-crew',name:'Getaway',description:'Plan a group trip and see what everyone owes.',category:'Travel',web_url:'https://getaway.ajdapp.org/',icon:'route',color:'teal',downloads:[{url:'https://getaway.ajdapp.org/download/Getaway.apk',notes:'Version 1.0.0 test build for Android 8 or newer. Installs beside the older Getaway Crew app.',steps:'https://getaway.ajdapp.org/download/',prerelease:true}]},
   {id:'ajd-photos',name:'AJD’s Photos',description:'Open your private gallery, choose photos for editing and download your finished images.',category:'Photography',web_url:'https://photos.ajdapp.org/',icon:'camera',color:'purple',downloads:[{url:GH+'download/releases/download/desktop-latest/AJD-Photos-Android.apk',notes:'Android debug build. Opens the gallery in a browser tab.',prerelease:true}]},
   {id:'break-tracker',name:'Break Tracker',description:'Track your breaks and bring a little more balance to your workday.',category:'Productivity',web_url:'https://tracker.ajdapp.org/',icon:'clock',color:'blue',downloads:[{url:GH+'Break-Tracker/releases/download/android-build-22/Break-Tracker-Android.apk',notes:'Android debug APK for testing.'}]},
   {id:'nibblespot',name:'NibbleSpot',description:'Find your next favorite place to eat and explore something delicious.',category:'Lifestyle',web_url:'https://restaurant.ajdapp.org/',icon:'food',color:'orange',downloads:[{url:GH+'Restaurant/releases/download/android-build-5/NibbleSpot-Android.apk',notes:'Android debug APK for testing.'}]},
@@ -46,7 +46,7 @@ const copy: Facts = {
   [D+'AJD-Photos-Studio-Android.apk']:[1213593,'2026-12-26T05:14:56Z',0],[D+'AJD-Photos-Studio-macOS.dmg']:[223395753,'2026-12-26T05:15:02Z',0],[D+'AJD-Photos-Studio-Windows-Setup.exe']:[121536459,'2026-12-26T05:15:10Z',0],
   'download/android-latest/AJD-App-Downloads-Android.apk':[9547,'2026-10-26T23:41:23Z',9]
 };
-const hosted: Facts = { 'https://download.ajdapp.org/couchlist/Couchlist-Android.apk': [19062320] };
+const hosted: Facts = { 'https://download.ajdapp.org/couchlist/Couchlist-Android.apk': [19062320], 'https://getaway.ajdapp.org/download/Getaway.apk': [16676] };
 
 export const targets: Target[] = ['android', 'windows', 'mac'];
 export const label: Record<Where, string> = { android: 'Android', web: 'Web', windows: 'Windows', mac: 'Mac' };
@@ -60,7 +60,7 @@ function shape(rows: Row[]): App[] {
   return rows.map((r) => {
     const files: App['files'] = {};
     const apk = (Array.isArray(r.downloads) ? r.downloads : []).find((d) => https(d.url) && /\.apk(?:[?#]|$)/i.test(d.url));
-    if (apk) files.android = { url: apk.url, notes: apk.notes ?? '', locked: !!r.github_private };
+    if (apk) files.android = { url: apk.url, notes: apk.notes ?? '', steps: https(apk.steps), locked: !!r.github_private };
     const d = desktop[r.id];
     if (d) for (const [k, end] of [['windows', '-Windows-Setup.exe'], ['mac', '-macOS.dmg']] as const)
       files[k] = { url: d[2] ? `${GH}${d[0]}/releases/tag/desktop-latest` : `${GH}${d[0]}/releases/download/desktop-latest/${d[1]}${end}`, notes: 'Test installer.', locked: !!d[2] };

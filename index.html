@@ -259,6 +259,7 @@ dialog{border:0;padding:0;color:var(--ink)}
 .sheet-top .tile{width:68px}
 .sheet-in>p{margin-top:var(--s4);max-width:48ch}
 .get{margin-top:var(--s5)}
+.steps-link{display:inline-flex;align-items:center;min-height:44px;margin-top:var(--s2);color:var(--blue);font-weight:600;text-underline-offset:.2em}
 .get li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s4);align-items:center;padding:var(--s3) 0}
 
 #toast{position:fixed;z-index:60;left:50%;bottom:calc(98px + var(--bottom));translate:-50% 0;display:flex;align-items:center;gap:var(--s3);width:max-content;max-width:calc(100% - 32px);padding:8px 8px 8px 22px;min-height:56px;border-radius:28px;background:var(--glass-thick);
@@ -407,7 +408,7 @@ const PUBLIC_KEY='sb_publishable_Xk_EpFWRq3oiK1nwJlIn8A_TOAaM_lI';
 const saved=[
   {id:'couchlist',name:'Couchlist',description:'Keep track of the movies and series you watch, and see each series in order.',category:'Entertainment',web_url:'https://couchlist.ajdapp.org/',icon:'film',color:'rose',downloads:[{url:'https://download.ajdapp.org/couchlist/Couchlist-Android.apk',notes:'Android test build for 64-bit phones.',prerelease:true}]},
   {id:'household-finance',name:'Household Finance',description:'Keep your household budget, spending, and shared finances in one place.',category:'Finance',web_url:'https://finance.ajdapp.org/',icon:'wallet',color:'green',downloads:[{url:GH+'Finances/releases/download/android-preview/Household-Finance-Android.apk',notes:'Android debug-preview app for testing.'}]},
-  {id:'getaway-crew',name:'The Getaway Crew',description:'Plan trips together: cruises, itineraries, budgets, voting, optional dates and links.',category:'Travel',web_url:'https://getaway.ajdapp.org/',icon:'compass',color:'teal',downloads:[{url:GH+'gataway/releases/download/android-latest/Getaway-Crew-Android.apk',notes:'Installable Android debug/test build. Website wrapper for The Getaway Crew.',prerelease:true}]},
+  {id:'getaway-crew',name:'Getaway',description:'Plan a group trip and see what everyone owes.',category:'Travel',web_url:'https://getaway.ajdapp.org/',icon:'route',color:'teal',downloads:[{url:'https://getaway.ajdapp.org/download/Getaway.apk',notes:'Version 1.0.0 test build for Android 8 or newer. Installs beside the older Getaway Crew app.',steps:'https://getaway.ajdapp.org/download/',prerelease:true}]},
   {id:'ajd-photos',name:'AJD’s Photos',description:'Open your private gallery, choose photos for editing and download your finished images.',category:'Photography',web_url:'https://photos.ajdapp.org/',icon:'camera',color:'purple',downloads:[{url:GH+'download/releases/download/desktop-latest/AJD-Photos-Android.apk',notes:'Android debug build. Opens the gallery in a browser tab.',prerelease:true}]},
   {id:'break-tracker',name:'Break Tracker',description:'Track your breaks and bring a little more balance to your workday.',category:'Productivity',web_url:'https://tracker.ajdapp.org/',icon:'clock',color:'blue',downloads:[{url:GH+'Break-Tracker/releases/download/android-build-22/Break-Tracker-Android.apk',notes:'Android debug APK for testing.'}]},
   {id:'nibblespot',name:'NibbleSpot',description:'Find your next favorite place to eat and explore something delicious.',category:'Lifestyle',web_url:'https://restaurant.ajdapp.org/',icon:'food',color:'orange',downloads:[{url:GH+'Restaurant/releases/download/android-build-5/NibbleSpot-Android.apk',notes:'Android debug APK for testing.'}]},
@@ -430,9 +431,9 @@ const D='download/desktop-latest/',copyDate='2026-12-31T01:30:00Z',copy={
   [D+'AJD-Photos-Studio-Android.apk']:[1213593,'2026-12-26T05:14:56Z',0],[D+'AJD-Photos-Studio-macOS.dmg']:[223395753,'2026-12-26T05:15:02Z',0],[D+'AJD-Photos-Studio-Windows-Setup.exe']:[121536459,'2026-12-26T05:15:10Z',0],
   'download/android-latest/AJD-App-Downloads-Android.apk':[9547,'2026-10-26T23:41:23Z',9]
 };
-const hosted={'https://download.ajdapp.org/couchlist/Couchlist-Android.apk':[19062320]};
+const hosted={'https://download.ajdapp.org/couchlist/Couchlist-Android.apk':[19062320],'https://getaway.ajdapp.org/download/Getaway.apk':[16676]};
 
-const paths={film:['M4 4h16v16H4z','M8 4v16M16 4v16','M4 9h4M4 15h4M16 9h4M16 15h4M8 12h8'],camera:['M3 7h4l2-3h6l2 3h4v13H3Z','M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z'],flower:['M12 12c-4-7-9-3-5 0-4 4 1 8 5 0 4 8 9 4 5 0 4-3-1-7-5 0Z','M12 12v7'],wallet:['M4 7h15a2 2 0 0 1 2 2v9H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h12','M16 12h5v3h-5a1.5 1.5 0 0 1 0-3Z'],clock:['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z','M12 7v5l3.5 2'],food:['M5 3v7a3 3 0 0 0 3 3V3','M6.5 3v7','M7 13v8','M16 3c-2 2-3 5-3 8h5V3h-2ZM18 11v10'],bag:['M4 8h16l-1 12H5L4 8Z','M9 9V6a3 3 0 1 1 6 0v3'],tool:['M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2-2 1.6-3.6Z'],grid:['M4 4h6v6H4z','M14 4h6v6h-6z','M4 14h6v6H4z','M14 14h6v6h-6z'],compass:['M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z','m16 8-3 5-5 3 3-5 5-3Z'],down:['M12 4v11m-4.5-4.5L12 15l4.5-4.5','M6 20h12'],x:['M7 7l10 10M17 7 7 17'],sort:['m6 9 6 6 6-6']};
+const paths={film:['M4 4h16v16H4z','M8 4v16M16 4v16','M4 9h4M4 15h4M16 9h4M16 15h4M8 12h8'],camera:['M3 7h4l2-3h6l2 3h4v13H3Z','M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z'],flower:['M12 12c-4-7-9-3-5 0-4 4 1 8 5 0 4 8 9 4 5 0 4-3-1-7-5 0Z','M12 12v7'],wallet:['M4 7h15a2 2 0 0 1 2 2v9H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h12','M16 12h5v3h-5a1.5 1.5 0 0 1 0-3Z'],clock:['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z','M12 7v5l3.5 2'],food:['M5 3v7a3 3 0 0 0 3 3V3','M6.5 3v7','M7 13v8','M16 3c-2 2-3 5-3 8h5V3h-2ZM18 11v10'],bag:['M4 8h16l-1 12H5L4 8Z','M9 9V6a3 3 0 1 1 6 0v3'],tool:['M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2-2 1.6-3.6Z'],grid:['M4 4h6v6H4z','M14 4h6v6h-6z','M4 14h6v6H4z','M14 14h6v6h-6z'],compass:['M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z','m16 8-3 5-5 3 3-5 5-3Z'],route:['M20 6.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z','M8 17.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z','M6.3 15.5c1.2-4.6 5.4-3.6 8-6.4'],down:['M12 4v11m-4.5-4.5L12 15l4.5-4.5','M6 20h12'],x:['M7 7l10 10M17 7 7 17'],sort:['m6 9 6 6 6-6']};
 const hues=new Set(['rose','green','blue','orange','purple','slate','teal']);
 const P={android:'Android',web:'Web',windows:'Windows',mac:'Mac'},FILES=['android','windows','mac'];
 const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion: reduce)');
@@ -468,7 +469,7 @@ let apps=[],live={},checked=null,loading=false,failed=0;
 function shape(list){
   apps=list.map(a=>{
     const files={},apk=(Array.isArray(a.downloads)?a.downloads:[]).find(d=>https(d.url)&&/\.apk(?:[?#]|$)/i.test(d.url));
-    if(apk)files.android={url:https(apk.url),notes:apk.notes||'',test:apk.prerelease===true||/preview|debug|test/i.test(apk.notes||''),locked:!!a.github_private};
+    if(apk)files.android={url:https(apk.url),notes:apk.notes||'',steps:https(apk.steps),test:apk.prerelease===true||/preview|debug|test/i.test(apk.notes||''),locked:!!a.github_private};
     const d=desktop[a.id];
     if(d)for(const [k,end] of [['windows','-Windows-Setup.exe'],['mac','-macOS.dmg']])
       files[k]={url:d[2]?GH+d[0]+'/releases/tag/desktop-latest':GH+d[0]+'/releases/download/desktop-latest/'+d[1]+end,notes:'Test installer.',test:true,locked:!!d[2]};
@@ -758,7 +759,8 @@ function showSheet(app){
       const f=app.files[p],i=f?fact(f):{};
       const info=p==='web'?'Runs in your browser. You can install it from there.':f.locked?'Needs a GitHub account with access.':[f.notes,[size(i.bytes),i.date&&'updated '+day(i.date)].filter(Boolean).join(', ')].filter(Boolean).join(' ').replace(/([^.])$/,'$1.');
       return h('li',{},h('div',{},h('span',{class:'name'},P[p]),h('span',{class:'sub'},info)),getLink(app,p,'btn small'+(p===best(app)?'':' quiet'),p==='web'?'Open':f.locked?'GitHub':'Download'));
-    })));
+    })),
+    app.files.android?.steps?h('a',{class:'steps-link',href:app.files.android.steps},'Install steps for '+app.name):'');
   sheet.scrollTop=0;sheet.style.transform='';if(!sheet.open)sheet.showModal();
 }
 function closeSheet(){if(pushed){pushed=false;history.back()}else{history.replaceState(null,'','#'+view);hideSheet()}}
@@ -829,7 +831,7 @@ fetch(PROJECT+'/rest/v1/apps?select=id,name,description,category,web_url,github_
   const at=apps[chosen]&&apps[chosen].id;shape(rows);chosen=Math.max(0,apps.findIndex(a=>a.id===at));build();
 }).catch(()=>{});
 /* Files served from this site can change size with any deploy, so ask for the real one. */
-if(location.protocol.startsWith('http'))for(const url in hosted)fetch(new URL(url).pathname,{method:'HEAD'}).then(r=>{const n=+r.headers.get('content-length');if(r.ok&&n>1e5){hosted[url]=[n];drawAll()}}).catch(()=>{});
+if(location.protocol.startsWith('http'))for(const url in hosted)if(new URL(url).host==='download.ajdapp.org')fetch(new URL(url).pathname,{method:'HEAD'}).then(r=>{const n=+r.headers.get('content-length');if(r.ok&&n>1e5){hosted[url]=[n];drawAll()}}).catch(()=>{});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
 })();
 </script>
