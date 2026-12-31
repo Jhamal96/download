@@ -1,0 +1,117 @@
+name: AJD Downloads app
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['app/**', 'app-updates.mjs', '.github/workflows/app.yml']
+  push:
+    branches: [main]
+    paths: ['app/**', 'app-updates.mjs', '.github/workflows/app.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: app
+
+env:
+  EXPO_NO_TELEMETRY: '1'
+
+jobs:
+  # Opens every screen on an emulator and applies a real over-the-air update.
+  test:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      UPDATES_URL: http://localhost:8788/app-updates/manifest
+      BUILD_ARCHS: x86_64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm, cache-dependency-path: app/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npx expo prebuild --platform android --no-install
+      - uses: gradle/actions/setup-gradle@v4
+        with: { cache-read-only: false }
+      - name: Build
+        working-directory: app/android
+        run: ./gradlew :app:assembleRelease --no-daemon
+      - name: Prepare an update that changes the headline
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk dist/test.apk
+          sed -i 's/Every AJD app, ready to install/Updated over the air/' 'src/app/(tabs)/index.tsx'
+          node scripts/update.mjs dist/update http://localhost:8788/files
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: app/scripts/device-test.sh "$GITHUB_WORKSPACE/app/dist/test.apk" "$GITHUB_WORKSPACE/app/dist/update" "$GITHUB_WORKSPACE/app/dist/shots"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screenshots, path: app/dist/shots, if-no-files-found: ignore }
+      - name: Small copies in the log
+        if: always()
+        run: |
+          pip install -q --break-system-packages pillow
+          python3 - <<'PY'
+          import base64, glob, io, os
+          from PIL import Image
+          for f in sorted(glob.glob('dist/shots/*.png')):
+              if not os.path.getsize(f): continue
+              im = Image.open(f).convert('RGB'); im.thumbnail((1000, 1000)); b = io.BytesIO(); im.save(b, 'JPEG', quality=72)
+              t = base64.b64encode(b.getvalue()).decode()
+              for i in range(0, len(t), 4000): print('IMG', os.path.basename(f)[:-4], t[i:i + 4000])
+          PY
+
+  # Runs only after a merge, which is the approval: publishes the APK and the over-the-air update.
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm, cache-dependency-path: app/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx expo prebuild --platform android --no-install
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build the APK
+        working-directory: app/android
+        run: ./gradlew :app:assembleRelease --no-daemon
+      - name: Build the update
+        run: node scripts/update.mjs dist/update
+      - name: Publish
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk dist/AJD-Downloads-Android.apk
+          gh release view app-latest >/dev/null 2>&1 || gh release create app-latest --prerelease --target "$GITHUB_SHA" \
+            --title "AJD Downloads app" --notes "Android app and its over-the-air update files. Updated by .github/workflows/app.yml after each approved merge."
+          # The list goes last, so apps never see an update before its files are there.
+          find dist/update -type f ! -name 'update-*.json' -print0 | xargs -0 gh release upload app-latest --clobber
+          gh release upload app-latest dist/AJD-Downloads-Android.apk --clobber
+          gh release upload app-latest dist/update/update-*.json --clobber
