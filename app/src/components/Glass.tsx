@@ -33,5 +33,5 @@ export function GlassPane({ radius, clear, style, children }: PaneProps) {
   );
 }
 
-/** Android only. Browsers have no status bar over the page. */
-export const StatusVeil = (_: { scene: string; height: number }) => null;
+/** Android only. Browsers have no system bars over the page. */
+export const EdgeVeil = (_: { scene: string; height: number; side: 'top' | 'bottom' }) => null;

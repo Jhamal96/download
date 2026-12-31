@@ -30,7 +30,7 @@ const saved: Row[] = [
   {id:'repairs-admin',name:"AJD's Wireless Repairs Admin",description:'Manage repairs, inventory, and your wireless repair business.',category:'Business',web_url:'https://repair.ajdapp.org/',icon:'tool',color:'slate',downloads:[{url:GH+'Repair-Tracker/releases/download/android-latest/AJD-Wireless-Repairs-Admin.apk',notes:'Android admin app.',prerelease:true}]},
   {id:'ajd-photos-studio',name:'AJD’s Photos Studio',description:'Manage client galleries, review selections and deliver edits. Owner sign-in required.',category:'Photography',web_url:'https://photos.ajdapp.org/admin/',icon:'camera',color:'blue',downloads:[{url:GH+'download/releases/download/desktop-latest/AJD-Photos-Studio-Android.apk',notes:'Debug build. Opens Studio in a browser tab.',prerelease:true}]},
   {id:'ajd-hub',name:'AJD App Hub',description:'Your everyday apps and useful links, together in one home.',category:'Utilities',web_url:'https://www.ajdapp.org/',github_private:true,icon:'grid',color:'teal',downloads:[]},
-  {id:'ajd-downloads',name:'AJD App Downloads',description:'Find and download your AJD apps in one place.',category:'Utilities',web_url:null,icon:'down',color:'blue',downloads:[{url:GH+'download/releases/download/android-latest/AJD-App-Downloads-Android.apk',notes:'Android debug test build',prerelease:true}]}
+  {id:'ajd-downloads',name:'AJD App Downloads',description:'Find and download your AJD apps in one place.',category:'Utilities',web_url:null,icon:'down',color:'blue',downloads:[{url:GH+'download/releases/download/app-latest/AJD-Downloads-Android.apk',notes:'Test build with Liquid Glass tabs. Updates itself.',prerelease:true}]}
 ];
 /* Desktop installers live beside each app's code: [repository, file name, needs GitHub access]. */
 const desktop: Record<string, [string, string, boolean?]> = {
@@ -43,8 +43,7 @@ const D = 'download/desktop-latest/', copyDate = '2026-12-31T01:30:00Z';
 type Facts = Record<string, [number, string?, number?]>;
 const copy: Facts = {
   [D+'AJD-Photos-Android.apk']:[1213569,'2026-12-26T05:08:13Z',1],[D+'AJD-Photos-macOS.dmg']:[223392428,'2026-12-26T05:08:19Z',1],[D+'AJD-Photos-Windows-Setup.exe']:[121536080,'2026-12-26T05:08:26Z',1],
-  [D+'AJD-Photos-Studio-Android.apk']:[1213593,'2026-12-26T05:14:56Z',0],[D+'AJD-Photos-Studio-macOS.dmg']:[223395753,'2026-12-26T05:15:02Z',0],[D+'AJD-Photos-Studio-Windows-Setup.exe']:[121536459,'2026-12-26T05:15:10Z',0],
-  'download/android-latest/AJD-App-Downloads-Android.apk':[9547,'2026-10-26T23:41:23Z',9]
+  [D+'AJD-Photos-Studio-Android.apk']:[1213593,'2026-12-26T05:14:56Z',0],[D+'AJD-Photos-Studio-macOS.dmg']:[223395753,'2026-12-26T05:15:02Z',0],[D+'AJD-Photos-Studio-Windows-Setup.exe']:[121536459,'2026-12-26T05:15:10Z',0]
 };
 const hosted: Facts = { 'https://download.ajdapp.org/couchlist/Couchlist-Android.apk': [19062320] };
 

@@ -22,7 +22,7 @@ export function GlassPane({ radius, clear, style, children }: PaneProps) {
     const draw = () => {
       const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
       if (!w || !h) return;
-      const r = Math.min(radius, w / 2, h / 2), rim = Math.min(clear ? 26 : 18, r), bend = 14;
+      const r = Math.min(radius, w / 2, h / 2), rim = Math.min(clear ? 14 : 18, r), bend = clear ? 10 : 14;
       const canvas = document.createElement('canvas');
       canvas.width = w; canvas.height = h;
       const g = canvas.getContext('2d')!, map = g.createImageData(w, h);
@@ -63,5 +63,5 @@ export function GlassPane({ radius, clear, style, children }: PaneProps) {
   );
 }
 
-/** Android only. Browsers have no status bar over the page. */
-export const StatusVeil = (_: { scene: string; height: number }) => null;
+/** Android only. Browsers have no system bars over the page. */
+export const EdgeVeil = (_: { scene: string; height: number; side: 'top' | 'bottom' }) => null;

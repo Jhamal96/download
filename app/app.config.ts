@@ -8,7 +8,7 @@ const config: ExpoConfig = {
   slug: 'ajd-downloads',
   scheme: 'ajddownloads',
   // Raise the version whenever native code or a native package changes. An update only reaches apps with the same version.
-  version: '1.0.0',
+  version: '1.1.0',
   runtimeVersion: { policy: 'appVersion' },
   orientation: 'default',
   icon: './assets/icon-1024.png',
@@ -38,6 +38,7 @@ const config: ExpoConfig = {
     'expo-asset',
     ['expo-splash-screen', { backgroundColor: '#253d8c', image: './assets/adaptive.png', imageWidth: 180 }],
     ['expo-build-properties', { android: { usesCleartextTraffic: Boolean(testServer), buildArchs: process.env.BUILD_ARCHS?.split(',') ?? ['arm64-v8a', 'armeabi-v7a'], useLegacyPackaging: true } }],
+    ['expo-navigation-bar', { enforceContrast: false }],
     './plugins/with-dex',
   ],
 };
